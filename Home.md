@@ -6,6 +6,7 @@
 
 - [需求文档（PRD）](PRD)
 - [账号与登录](Account-and-Login)
+- [Sprint 计划](Sprint-Plan)
 - [硬件对接记录](Hardware-Integration)
 
 ## 当前状态（2026-12-02）
