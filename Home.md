@@ -5,6 +5,7 @@
 ## 文档
 
 - [需求文档（PRD）](PRD)
+- [账号与登录](Account-and-Login)
 - [硬件对接记录](Hardware-Integration)
 
 ## 当前状态（2026-12-02）
