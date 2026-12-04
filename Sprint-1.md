@@ -2,6 +2,25 @@
 
 2026-12-03 · v1.0 · 周期 2026-12-07 ~ 12-18 · [Milestone: Sprint 1](https://github.com/JohnnyJiayin/Player/milestone/1)
 
+> **✅ Sprint 1 已完成（2026-12-04）**：`sprint-1` 通过 [#60](https://github.com/JohnnyJiayin/Player/pull/60) 合进 `main`，合并提交 `229fba5`。Sprint 1 的 19 个 Issue 全部关闭，里程碑已关闭。代码已同步到[控制协议 v0.3](Protocol) 和 [PRD](PRD) v0.5。
+>
+> 需要人处理的事和后续工作转到 [Sprint 2](https://github.com/JohnnyJiayin/Player/milestone/2)：
+>
+> | Issue | 内容 |
+> | --- | --- |
+> | [#65](https://github.com/JohnnyJiayin/Player/issues/65) | 正式 Bundle ID、开启 Sign in with Apple、生成 APNs 密钥 |
+> | [#66](https://github.com/JohnnyJiayin/Player/issues/66) | 后端部署到阿里云现有节点 |
+> | [#67](https://github.com/JohnnyJiayin/Player/issues/67) | 接入阿里云短信服务 |
+> | [#68](https://github.com/JohnnyJiayin/Player/issues/68) | 用户协议和隐私政策正文 |
+> | [#69](https://github.com/JohnnyJiayin/Player/issues/69) | BLE 真机测试（等样机） |
+> | [#70](https://github.com/JohnnyJiayin/Player/issues/70) | 硬件方剩余问题：音量 0 是否无声、LO 下能否调音量、串口拆分合并、Q10–Q12 |
+> | [#71](https://github.com/JohnnyJiayin/Player/issues/71)、[#73](https://github.com/JohnnyJiayin/Player/issues/73) | 推送方案评估（阿里云移动推送 EMAS） |
+> | [#72](https://github.com/JohnnyJiayin/Player/issues/72) | ICP 备案和 App 备案 |
+> | [#74](https://github.com/JohnnyJiayin/Player/issues/74) | BLE 设备识别兜底：找不到系统已连接设备时后台扫描 FORMS |
+> | [#20](https://github.com/JohnnyJiayin/Player/issues/20) | 硬件方评审协议并定稿 |
+>
+> 下面是 Sprint 1 开始时的执行计划，保留原样作记录（第 2 节的“现状”是 2026-12-03 的情况）。
+
 本页写给执行 Sprint 1 的开发者（含 AI 编程助手）。照着第 5 节的工作包顺序做，每个工作包做完都要满足第 1 节的完成标准。遇到本页没写到的情况，按第 4 节处理，不要自己猜。
 
 ## 1. Sprint 目标与完成标准
@@ -31,7 +50,7 @@
 已和硬件方确认（Wiki 的 PRD 可能还没同步，以这里为准）：
 
 - Q2：~~每个增益档位各记一个音量，切档后音量变成该档上次的音量~~ → 12-04 硬件方书面答复改为“增益和音量独立”，见[硬件对接记录](https://github.com/JohnnyJiayin/Player/wiki/Hardware-Integration)
-- Q4：硬件 16 级，App 音量直接用 0–16 级（0–16 还是 1–16 待硬件确认）
+- Q4：~~硬件 16 级，App 音量直接用 0–16 级~~ → 12-04 硬件方确认硬件音量 0–64（按键每次跳 4），App 界面 0–100 换算，见[控制协议 v0.3](Protocol) 5.6 节
 - Q6：设备有物理按键
 - Q9：增益、音量、静音断电后保存
 
