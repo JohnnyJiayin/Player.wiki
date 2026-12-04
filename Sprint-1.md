@@ -23,7 +23,7 @@
 | --- | --- |
 | App 界面 | 已完成：控制主页、设备列表弹层、聊天页，全部接 Mock（`lib/services/mock_*.dart`） |
 | 架构 | View → ViewModel（ChangeNotifier）→ Service 抽象类；`lib/main.dart` 是唯一创建具体实现的地方 |
-| 控制协议 | v0.1 草案已写（[Claude Docs](https://claude.ai/artifact/AbCpkRFYmTehzr5CZmXvPR)，12-02 版）；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以协议 v0.2 和 PRD v0.2 为准**，代码待同步 |
+| 控制协议 | v0.1 草案已写（[控制协议 v0.2](Protocol)，12-02 版）；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以协议 v0.2 和 PRD v0.2 为准**，代码待同步 |
 | 后端 | 没有 |
 | 平台工程 | `ios/`、`android/` 已在仓库里；iOS 13+、Android 8.0（API 26）+；包名还是 `com.example.bt_remote` |
 | 工具链 | Flutter 3.50.1、Python 3.12+、Docker |
@@ -61,7 +61,7 @@
 | --- | --- |
 | 新依赖 | `http`、`web_socket_channel`、`flutter_secure_storage`、`shared_preferences`、`sign_in_with_apple`、`crypto`、`uuid`、`flutter_blue_plus`、`app_settings`。别的依赖要加，在 PR 里说明理由 |
 | 后端地址 | `--dart-define=API_BASE_URL=http://...`。**不传这个值时，登录和聊天都用 Mock**，所以现在的 `flutter run` 和 widget 测试不受影响 |
-| 设备 | 本 Sprint 主程序仍用 `MockDeviceService`；BLE 层写好但不接进 `main.dart`（透传 UUID 还没拿到） |
+| 设备 | 本 Sprint 主程序仍用 `MockDeviceService`；BLE 层写好但不接进 `main.dart`（透传 UUID 已确认：Service FFE0，写 FFE2，通知 FFE1） |
 | 架构约束 | ViewModel 和 View 只依赖抽象类；具体实现只在 `main.dart` 里创建；颜色只从 `lib/theme/app_theme.dart` 取；界面文字用中文 |
 | 令牌存储 | `flutter_secure_storage`（iOS Keychain / Android Keystore），不存明文密码 |
 
@@ -77,7 +77,7 @@
 | 后端部署在哪里（Q15） | #3 | 项目负责人 | 只交付 docker-compose 和 Dockerfile，不做部署 |
 | 管理员数量（Q14） | #3 | 项目负责人 | 先按“所有管理员共用一个会话列表、共用已读状态”设计 |
 | Apple 开发者账号、正式 Bundle ID、开启 Sign in with Apple | — | 项目负责人 | 代码写完；后端校验用自己生成的 RSA 密钥测试；真机验证列进 PR 的“需要人工验证” |
-| 协议文档同步 Q2、Q4，交硬件方评审 | #1、#20 | 项目负责人 | 已完成（协议 v0.2） |
+| 协议 v0.2 发硬件方确认剩余问题 | #20 | 项目负责人 | 进行中 |
 | 真机、蓝牙设备 | — | 项目负责人 | BLE 层只做到编译通过和单元测试；真机检查步骤写进 PR |
 
 ## 5. 工作包
@@ -207,7 +207,7 @@
 ### WP7 BLE 基础层（#17）
 
 - `lib/ble/`：
-    - `ble_uuids.dart`：透传 Service、RX、TX 的 UUID 占位，没有值时报错（见第 4 节）
+    - `ble_uuids.dart`：透传 Service、RX、TX 的 UUID 使用协议常量里的 FFE0 / FFE2 / FFE1
     - 对 `flutter_blue_plus` 包一层薄接口（例如 `BleCentral`），方便在测试里替换
     - 蓝牙开关状态、权限申请
     - 取系统已连接的设备（`FlutterBluePlus.systemDevices`，iOS 需要按 Service UUID 过滤）
@@ -219,7 +219,7 @@
     - Android `AndroidManifest.xml`：API 31+ 用 `BLUETOOTH_CONNECT`（和 `BLUETOOTH_SCAN`，带 `neverForLocation`）；API 30 及以下用 `BLUETOOTH`、`BLUETOOTH_ADMIN`、`ACCESS_FINE_LOCATION`（`maxSdkVersion="30"`）
 - 不接进 `main.dart`，设备识别（D-01）是 Sprint 2
 
-验收：用假的 `BleCentral` 做单元测试（Notify 先于写入、断开后写入报错、收发数据经 `BleProtocolTransport` 能被 `ProtocolClient` 正确解析）；`flutter build apk --debug` 通过；有 Xcode 的话 `flutter build ios --debug --no-codesign` 通过。PR 里写真机检查步骤（nRF Connect 或开发板）。#17 写完后不关闭，留言“等 #2 Q8 的 UUID 后真机验证”。
+验收：用假的 `BleCentral` 做单元测试（Notify 先于写入、断开后写入报错、收发数据经 `BleProtocolTransport` 能被 `ProtocolClient` 正确解析）；`flutter build apk --debug` 通过；有 Xcode 的话 `flutter build ios --debug --no-codesign` 通过。PR 里写真机检查步骤（nRF Connect 或开发板）。#17 写完后不关闭，留言“等新固件样机后真机验证（UUID 已确认）”。
 
 ## 6. 接口约定
 
