@@ -23,7 +23,7 @@
 | --- | --- |
 | App 界面 | 已完成：控制主页、设备列表弹层、聊天页，全部接 Mock（`lib/services/mock_*.dart`） |
 | 架构 | View → ViewModel（ChangeNotifier）→ Service 抽象类；`lib/main.dart` 是唯一创建具体实现的地方 |
-| 控制协议 | v0.1 草案已写（[Claude Docs](https://claude.ai/artifact/AbCpkRFYmTehzr5CZmXvPR)，12-02 版）；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以代码为准**：12-03 确认的 Q2、Q4 已写进代码，文档还没更新 |
+| 控制协议 | v0.1 草案已写（[Claude Docs](https://claude.ai/artifact/AbCpkRFYmTehzr5CZmXvPR)，12-02 版）；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以协议 v0.2 和 PRD v0.2 为准**，代码待同步 |
 | 后端 | 没有 |
 | 平台工程 | `ios/`、`android/` 已在仓库里；iOS 13+、Android 8.0（API 26）+；包名还是 `com.example.bt_remote` |
 | 工具链 | Flutter 3.50.1、Python 3.12+、Docker |
@@ -31,7 +31,7 @@
 已和硬件方确认（Wiki 的 PRD 可能还没同步，以这里为准）：
 
 - Q2：~~每个增益档位各记一个音量，切档后音量变成该档上次的音量~~ → 12-04 硬件方书面答复改为“增益和音量独立”，见[硬件对接记录](https://github.com/JohnnyJiayin/Player/wiki/Hardware-Integration)
-- Q4：硬件 16 级，软件 0–100；实际起作用的是 0–96，97–100 只显示，输出和 96 相同
+- Q4：硬件 16 级，App 音量直接用 0–16 级（0–16 还是 1–16 待硬件确认）
 - Q6：设备有物理按键
 - Q9：增益、音量、静音断电后保存
 
@@ -71,13 +71,13 @@
 
 | 事项 | Issue | 谁 | 没有答案时的做法 |
 | --- | --- | --- | --- |
-| 硬件方剩余问题（Q3、Q5、Q7、Q8、Q10、Q11、Q12、序列号长度） | #2 | 项目负责人问硬件方 | 透传 UUID 用占位常量，调用时抛出明确的错误（“UUID 待硬件方提供，见 #2 Q8”） |
+| 硬件方剩余问题（Q10、Q11、Q12） | #2 | 项目负责人问硬件方 | 透传 UUID 已确认为 FFE0/FFE2/FFE1 |
 | 短信服务商、费用 | #3 | 项目负责人 | 先做 `SmsSender` 接口和 `console` 实现（验证码打到日志）；`ENV=production` 时禁止用 `console` |
 | 用户协议、隐私政策正文 | #3 | 项目负责人 | 做好协议查看页，正文用占位文字并标 TODO |
 | 后端部署在哪里（Q15） | #3 | 项目负责人 | 只交付 docker-compose 和 Dockerfile，不做部署 |
 | 管理员数量（Q14） | #3 | 项目负责人 | 先按“所有管理员共用一个会话列表、共用已读状态”设计 |
 | Apple 开发者账号、正式 Bundle ID、开启 Sign in with Apple | — | 项目负责人 | 代码写完；后端校验用自己生成的 RSA 密钥测试；真机验证列进 PR 的“需要人工验证” |
-| 协议文档同步 Q2、Q4，交硬件方评审 | #1、#20 | 项目负责人 | 不用管，以代码为准 |
+| 协议文档同步 Q2、Q4，交硬件方评审 | #1、#20 | 项目负责人 | 已完成（协议 v0.2） |
 | 真机、蓝牙设备 | — | 项目负责人 | BLE 层只做到编译通过和单元测试；真机检查步骤写进 PR |
 
 ## 5. 工作包
@@ -194,7 +194,7 @@
 
 ### WP6 设备本地功能（#18、#19）
 
-- D-06：`DeviceHistoryStore`（抽象）+ `shared_preferences` 实现 + 内存实现。按序列号记录：名称、序列号、最后使用时间。设备被选为当前设备且在线时更新记录。`MockDeviceService` 启动时从历史里补出离线设备。记录放在 Service 层，以后 BLE 版 `DeviceService` 直接复用
+- D-06：`DeviceHistoryStore`（抽象）+ `shared_preferences` 实现 + 内存实现。按系统设备标识记录（Android 为 MAC 地址，iOS 为外设 UUID）：名称、本地名称、最后使用时间。设备被选为当前设备且在线时更新记录。`MockDeviceService` 启动时从历史里补出离线设备。记录放在 Service 层，以后 BLE 版 `DeviceService` 直接复用
 - D-07：没有在线设备时显示引导：
     - 一台设备都没有：主页控制区换成空状态，文字“请在系统蓝牙设置中连接设备”和“去设置”按钮
     - 有历史离线设备：主页照常显示最近使用的设备（离线、置灰），设备卡片上方加一条同样内容的提示条
