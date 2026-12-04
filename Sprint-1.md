@@ -23,7 +23,7 @@
 | --- | --- |
 | App 界面 | 已完成：控制主页、设备列表弹层、聊天页，全部接 Mock（`lib/services/mock_*.dart`） |
 | 架构 | View → ViewModel（ChangeNotifier）→ Service 抽象类；`lib/main.dart` 是唯一创建具体实现的地方 |
-| 控制协议 | v0.1 草案已写（[控制协议 v0.2](Protocol)，12-02 版）；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以协议 v0.2 和 PRD v0.2 为准**，代码待同步 |
+| 控制协议 | 协议 v0.2 已写（[控制协议 v0.2](Protocol)），待硬件方确认剩余问题；App 端已实现在 `lib/protocol/`，含模拟设备 `SimulatedDsp` 和测试。**以协议 v0.2 和 PRD v0.2 为准**，代码待同步 |
 | 后端 | 没有 |
 | 平台工程 | `ios/`、`android/` 已在仓库里；iOS 13+、Android 8.0（API 26）+；包名还是 `com.example.bt_remote` |
 | 工具链 | Flutter 3.50.1、Python 3.12+、Docker |
