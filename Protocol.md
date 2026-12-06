@@ -299,10 +299,9 @@ DSP 收到 CRC 错误或无法解析的帧时，指令码未必可信，所以�
 
 3. 用系统提供的设备标识（Android 为 MAC 地址，iOS 为外设 UUID）把这台设备存到本地设备列表。
 4. 发 GET_STATE，用应答初始化主页（增益、LO 模式、音量、静音、工作模式、低电量）。
-5. 用户操作时发 SET_GAIN / SET_LO_MODE / SET_VOLUME / SET_MUTE / SET_WORK_MODE，按应答更新界面。App 的增益旋钮有 L / M / H / LO 四档：
-   - 转到 L / M / H：当前是 LO 模式时，先发 SET_LO_MODE（`00`），成功后再发 SET_GAIN；当前是增益模式时，直接发 SET_GAIN。
-   - 转到 LO：发 SET_LO_MODE（`01`）。
-   - LO 模式下旋钮显示在 LO 档。
+5. 用户操作时发 SET_GAIN / SET_LO_MODE / SET_VOLUME / SET_MUTE / SET_WORK_MODE，按应答更新界面。App 的增益旋钮只有 L / M / H 三档，旋钮下方是 LO 开关，两段为“LO”和“带斜杠的 LO”（PRD C-02）：
+   - 转旋钮：发 SET_GAIN。旋钮只在增益模式下能转。
+   - 点“LO” / “带斜杠的 LO”：发 SET_LO_MODE（`01` / `00`）。LO 模式下旋钮变灰，停在设备报的 gain 上。
 6. 持续监听 NOTIFY_STATE，收到就更新界面（包括低电量提醒）。
 7. 蓝牙断开时把设备标为离线；重新连上后从第 1 步重新开始。
 
@@ -340,6 +339,7 @@ DSP 收到 CRC 错误或无法解析的帧时，指令码未必可信，所以�
 
 | 日期 | 版本 | 章节 | 修改内容 |
 | --- | --- | --- | --- |
+| 2026-12-06 | v0.4 | 第 8 节 | App 界面改为三档旋钮 + 旋钮下方的 LO 开关（LO / 带斜杠的 LO）：转旋钮只发 SET_GAIN，开 / 关 LO 发 SET_LO_MODE，LO 模式下旋钮不能转；取代下面“增益旋钮四档的发送规则” |
 | 2026-12-06 | v0.4 | 第 4、5.1、9 节 | 设备没有固件版本号：GET_DEVICE_INFO 应答删除 fw_major / fw_minor / fw_patch，改为 3 字节（status、protocol、model），示例改为 `A5 5A 01 01 81 03 00 01 01 2B`；指令总表的作用改为查询协议版本和型号；第 9 节新增一条已确认 |
 | 2026-12-06 | v0.4 | 第 1 节 | 设计原则“设备主动上报”加上低电量状态变化 |
 | 2026-12-06 | v0.4 | 第 4 节 | 新增 SET_WORK_MODE（`13` / `93`）、SET_LO_MODE（`14` / `94`）；GET_STATE、SET_GAIN、NOTIFY_STATE 的作用同步；预留指令码改为 `02`、`04`–`0F`、`15`–`3F`、`41`–`7F` |
