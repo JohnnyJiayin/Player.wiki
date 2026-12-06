@@ -53,7 +53,8 @@
 | LO | LO 改为独立字段 lo_mode：`00` = 增益模式，`01` = LO 模式。App 用 SET_LO_MODE（请求 `14`，应答 `94`）切换，请求 1 字节 LO，应答 status + LO。gain 只有 `00` L、`01` M、`02` H 三个值。界面上旋钮只有 L/M/H 三档（转旋钮发 SET_GAIN），旋钮下方的 LO 开关（LO / 带斜杠的 LO）发 SET_LO_MODE，LO 模式下旋钮变灰不能转（PRD C-02） |
 | 电量（Q5） | 设备能判断是否低电量，字段 low_battery：`00` = 正常，`01` = 低电量；不提供电量百分比。低电量状态变化时上报 NOTIFY_STATE。PRD 恢复 D-03 低电量提醒，不显示百分比（取代 12-04 “没有电量检测电路”的结论） |
 | 状态字段 | GET_STATE 应答 7 字节：status、gain、volume、mute、work_mode、lo_mode、low_battery；NOTIFY_STATE 6 字节：gain、volume、mute、work_mode、lo_mode、low_battery。触发条件：物理按键改变了任一字段，或低电量状态变化 |
-| 固件版本号 | 设备没有固件版本号。GET_DEVICE_INFO 应答删除 fw_major / fw_minor / fw_patch，只剩 status、protocol、model；App 不再按固件版本判断是否要升级，U-06 只附带型号。回答了之前待补充的“固件版本号能否读取（Q7 后半句）” |
+| 固件版本号 | 设备没有固件版本号。GET_DEVICE_INFO 应答删除 fw_major / fw_minor / fw_patch，~~只剩 status、protocol、model~~ 已更新，见下一行：改为返回工作模式；App 不再按固件版本判断是否要升级，U-06 只附带型号。回答了之前待补充的“固件版本号能否读取（Q7 后半句）” |
+| GET_DEVICE_INFO 应答 | GET_DEVICE_INFO 不返回固件版本，改为返回工作模式（2026-12-06 确认）。应答 4 字节：status、protocol、model、work_mode（`00` = USB，`01` = 蓝牙）。示例：请求 `A5 5A 01 01 01 00 68`，应答 `A5 5A 01 01 81 04 00 01 01 00 F8`（Forms，USB 模式）。设备支持哪些功能按协议版本判断：硬件每新增功能，协议版本号加 1。已写入[控制协议 v0.4](Protocol) 5.1 节 |
 | 音量 | 仍为 0–64，界面 0–100 的换算规则不变 |
 | 预留指令码 | `02`、`04`–`0F`、`15`–`3F`、`41`–`7F` |
 
